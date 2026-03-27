@@ -1,0 +1,23 @@
+# 预处理流水线依赖
+
+# ── 图像处理（必须）──────────────────────────────────────────────
+numpy>=1.24
+opencv-python>=4.8.0
+
+# ── 配置文件解析（必须）─────────────────────────────────────────
+PyYAML>=6.0
+
+# ── 本地模型后端（推荐，model_type: yolo）────────────────────────
+# 自动从云端下载 yolov8 权重到 ~/.cache/preprocess/models/
+ultralytics>=8.0.0
+
+# ── URL API 后端────────────────────────────────────────────────
+requests>=2.28.0
+
+# ── 阿里云后端（可选，backend: aliyun）──────────────────────────
+# pip install alibabacloud-facebody20191230
+# alibabacloud-facebody20191230
+
+# ── MCAP 对齐输出（可选，align.mode: mcap）──────────────────────
+# pip install mcap
+# mcap>=1.1.0

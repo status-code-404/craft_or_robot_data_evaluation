@@ -1,0 +1,17 @@
+# 核心依赖
+anthropic>=0.40.0
+pydantic>=2.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+pandas>=2.0.0
+soundfile>=0.12.0
+
+# 人声检测（二选一）
+silero-vad>=5.0       # 推荐（需要 torch）
+# webrtcvad>=2.0.10   # 轻量备选（不需要 torch）
+
+# 步态检测（可选，实验性）
+mediapipe>=0.10.0
+
+# 工具
+torch>=2.0.0          # silero-vad 依赖

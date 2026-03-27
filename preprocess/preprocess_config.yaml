@@ -1,0 +1,70 @@
+preprocess:
+  desensitize:
+    enabled: true
+    # 后端选择：local_model（默认，本地推理） | url_api | aliyun
+    backend: local_model
+
+    # 需要脱敏的目标类别
+    targets:
+      - face
+      - license_plate
+
+    # ── 本地模型后端（默认）────────────────────────────────────────
+    local_model:
+      model_type: yolo        # yolo（推荐，需 ultralytics）| opencv_dnn（fallback）
+      # 模型权重路径：
+      #   空字符串 = 自动从云端下载到 ~/.cache/preprocess/models/
+      #   指定路径 = 直接加载本地文件
+      model_path: ""
+      # 自定义下载地址（留空使用 ultralytics 默认源）
+      model_url: ""
+      device: cpu             # cpu | cuda | mps
+      confidence: 0.5         # 检测置信度阈值
+      iou_threshold: 0.45     # NMS IoU 阈值
+
+    # ── URL API 后端 ───────────────────────────────────────────────
+    url_api:
+      url: "http://localhost:8000/detect"
+      api_key: ""             # Bearer Token，留空则不鉴权
+      timeout_sec: 30
+      max_retries: 2
+      bbox_format: xyxy       # xyxy（左上-右下）| coco（左上-宽高）
+
+    # ── 阿里云后端 ─────────────────────────────────────────────────
+    aliyun:
+      access_key_id: "${ALIYUN_AK_ID}"       # 支持环境变量展开
+      access_key_secret: "${ALIYUN_AK_SECRET}"
+      region: "cn-shanghai"
+      endpoint: ""            # 留空自动推断：facebody.{region}.aliyuncs.com
+
+    # ── 脱敏输出格式 ───────────────────────────────────────────────
+    output:
+      mask_format: png              # png（二值 mask 图）| json（bbox 列表文件）
+      anonymize_method: pixelate    # pixelate | gaussian | solid_black
+      pixelate_block_size: 16       # 像素化块大小（仅 pixelate）
+      gaussian_blur_radius: 25      # 高斯核半径（仅 gaussian，须为奇数）
+      save_original: false          # 是否在输出目录保留原始文件副本
+      output_suffix: "_anon"        # 匿名化文件名后缀
+
+  align:
+    # 是否启用时空对齐（可选模块）
+    enabled: false
+    # 输出格式：
+    #   frame_bundle — 按帧组打包（zip 或目录），无额外依赖，推荐
+    #   mcap         — MCAP 格式（需 pip install mcap），适合 Foxglove 可视化
+    mode: frame_bundle
+
+    reference_modality: lidar  # 以哪种模态的时间戳为基准
+    tolerance_ms: 100          # 跨模态最大时间偏差（ms）
+    output_dir: ./aligned      # 输出目录（相对于 pipeline output_dir）
+
+    # ── frame_bundle 模式配置 ──────────────────────────────────────
+    frame_bundle:
+      format: zip              # zip（每帧组一个 .zip）| directory（每帧组一个子目录）
+
+    # ── mcap 模式配置（仅 mode: mcap 时生效）──────────────────────
+    mcap:
+      compression: lz4         # none | lz4（推荐）| zstd
+      # 小文件（CSV/JSON/小图）直接内嵌消息体；大文件（PCD/MP4）仅存引用路径
+      embed_small_files: true
+      embed_size_limit_kb: 64

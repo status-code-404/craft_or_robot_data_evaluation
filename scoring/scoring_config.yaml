@@ -1,0 +1,61 @@
+# scoring_config.yaml — 数据质量评分配置模板
+# 使用方法：
+#   from scoring.config import load_scoring_config
+#   cfg = load_scoring_config("scoring_config.yaml")
+
+# ── 期望模态（用于数据完整性评分） ──────────────────────────────────────────
+# 如果 session 中缺少某个模态，完整性分数会相应降低
+expected_modalities:
+  - video   # RGB 视频
+  - imu     # 惯性测量单元
+  - pose    # 位姿/轨迹
+
+# ── 各维度权重（不要求加和为1，内部自动归一化） ──────────────────────────────
+weights:
+  clarity:      0.20   # 图像清晰度
+  continuity:   0.20   # 动作连贯度
+  gait:         0.10   # 步态质量
+  completeness: 0.25   # 数据完整性（模态覆盖 + 时间对齐）
+  sensor:       0.15   # 传感器数据质量
+  pose_quality: 0.10   # 位姿质量（四元数 + 平滑性）
+
+# ── 清晰度参数 ────────────────────────────────────────────────────────────
+# Laplacian 方差低于此值视为模糊帧
+clarity_blur_threshold: 100.0
+# 视频采样帧率（帧/秒）
+clarity_sample_fps: 1.0
+
+# ── 连贯度参数 ────────────────────────────────────────────────────────────
+# 光流 magnitude 超过此阈值视为跳变（单位：像素/帧）
+continuity_jump_threshold: 15.0
+# 轨迹 CSV 中位置跳变阈值（米）
+continuity_traj_jump_m: 0.5
+
+# ── 数据完整性参数 ────────────────────────────────────────────────────────
+# 跨模态时间戳对齐容差（毫秒）
+completeness_tolerance_ms: 100
+
+# ── 传感器质量参数 ────────────────────────────────────────────────────────
+# 时间戳缺口阈值（毫秒）；超过此值视为采样中断
+sensor_gap_threshold_ms: 500
+# IQR 异常值检测系数（sigma 越大越宽松）
+sensor_anomaly_sigma: 3.0
+
+# ── 位姿质量参数 ──────────────────────────────────────────────────────────
+# 四元数归一化容差（|‖q‖ - 1| > tol 视为无效）
+pose_quat_norm_tolerance: 0.05
+# 位置跳变阈值（米）
+pose_max_position_jump_m: 1.0
+
+# ── 步态评分参数 ──────────────────────────────────────────────────────────
+# MediaPipe Pose 置信度阈值
+gait_confidence_threshold: 0.5
+# 步态分析视频采样帧率
+gait_sample_fps: 5.0
+
+# ── 报告参数 ─────────────────────────────────────────────────────────────
+# 每个 metric 展示最高/最低各 N 帧缩略图
+report_thumbnail_count: 3
+# 缩略图尺寸（宽×高，像素）
+report_thumbnail_width: 160
+report_thumbnail_height: 90
